@@ -1,0 +1,110 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#f6f7f9;color:#111827;padding:16px 16px 84px}
+h1{font-size:20px}label{display:block;margin:12px 0 4px}
+input,select,textarea,button{width:100%;font:inherit;padding:11px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:inherit}
+button{background:#111827;color:#fff;margin-top:12px}
+.c{display:flex;gap:8px;align-items:center;margin:10px 0}.c input{width:auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #d1d5db}
+nav button{margin:0;border:0;background:none;color:#9ca3af;font-size:12px}nav .on{color:#111827}
+svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+section{display:none}section.on{display:block}pre{white-space:pre-wrap;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:10px}
+</style>
+<section id="build" class="on"><h1>Web2APK</h1>
+<label>Nama aplikasi</label><input id="name" value="Aplikasiku">
+<label>Package ID</label><input id="pkg" value="com.contoh.aplikasiku">
+<label>Nama repo GitHub (baru atau lama)</label><input id="repo" value="aplikasiku">
+<label>Alamat web (https)</label><input id="url" placeholder="https://">
+<label>Atau pilih file HTML</label><input id="html" type="file" accept=".html,text/html">
+<label>Ikon PNG (opsional)</label><input id="icon" type="file" accept="image/png">
+<label>Versi (angka)</label><input id="ver" type="number" value="1" min="1">
+<label>Orientasi</label><select id="ori"><option value="unspecified">Otomatis</option><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select>
+<label>Warna status bar</label><input id="color" type="color" value="#111827">
+<label>User agent (opsional)</label><input id="ua">
+<div id="opts"></div>
+<label class="c"><input id="priv" type="checkbox">Repo privat</label>
+<button onclick="build()">Push dan build APK</button><pre id="log">Hubungkan GitHub di Pengaturan sebelum build.</pre>
+<button id="dl" hidden>Unduh APK</button></section>
+<section id="ai"><h1>AI Coding</h1><pre id="chat">Tanya soal coding, error, atau minta dibuatin halaman web.</pre>
+<textarea id="q" rows="4"></textarea><button onclick="ask()">Kirim</button><button onclick="useHtml()">Pakai kode HTML terakhir untuk build</button></section>
+<section id="set"><h1>Pengaturan</h1>
+<label>Token GitHub</label><input id="gh" type="password">
+<button onclick="location.href='https://github.com/settings/tokens/new?scopes=repo,workflow&description=APK%20Builder'">Login GitHub dan buat token</button>
+<button onclick="connect()">Konek GitHub</button><pre id="who">Belum terhubung</pre>
+<label>API key Gemini (untuk AI)</label><input id="gk" type="password">
+<button onclick="location.href='https://aistudio.google.com/apikey'">Ambil API key</button>
+<label>Model AI</label><input id="model" value="gemini-flash-latest">
+<button onclick="save();alert('Tersimpan')">Simpan</button>
+<button onclick="localStorage.clear();location.reload()">Keluar dan hapus data</button>
+<p>Created by azriinotdev<br>TikTok: realajriinii<br>Telegram: nobledevelopment</p></section>
+<nav></nav>
+<script>
+const $=i=>document.getElementById(i);
+const tabs=[['build','Build','<path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10"/>'],['ai','AI','<path d="M8 6l-6 6 6 6 M16 6l6 6-6 6"/>'],['set','Pengaturan','<path d="M4 6h16 M4 12h16 M4 18h16 M9 4v4 M15 10v4 M7 16v4"/>']];
+tabs.forEach(([id,t,p],i)=>{const b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24">'+p+'</svg>'+t;if(!i)b.className='on';
+b.onclick=()=>{document.querySelectorAll('section,nav button').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(id).classList.add('on')};document.querySelector('nav').append(b)});
+const opts={fullscreen:'Layar penuh',zoom:'Bisa zoom',external:'Link luar buka di browser',keepOn:'Layar tetap nyala',secure:'Blokir screenshot',camera:'Izin kamera',mic:'Izin mikrofon',location:'Izin lokasi'};
+for(const k in opts)$('opts').insertAdjacentHTML('beforeend',`<label class="c"><input type="checkbox" id="o_${k}">${opts[k]}</label>`);
+['gh','gk','model'].forEach(k=>{if(localStorage[k])$(k).value=localStorage[k]});
+const save=()=>['gh','gk','model'].forEach(k=>localStorage[k]=$(k).value.trim());
+async function gh(path,method='GET',body){const r=await fetch('https://api.github.com'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+$('gh').value.trim(),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+const d=await r.json().catch(()=>({}));if(!r.ok){const e=Error(r.status+' '+(d.message||''));e.status=r.status;throw e}return d}
+async function connect(){try{const u=await gh('/user');save();$('who').textContent='Terhubung sebagai '+u.login}catch(e){$('who').textContent='Gagal: '+e.message+'. Cek token.'}}
+if(localStorage.gh)connect();
+const log=t=>$('log').textContent=t;
+const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let aiHtml='';
+async function build(){try{
+$('dl').hidden=true;
+const name=$('name').value.trim(),pkg=$('pkg').value.trim(),repo=$('repo').value.trim(),url=$('url').value.trim(),file=$('html').files[0],icon=$('icon').files[0];
+if(!/^[a-z]\w*(\.[a-z]\w*)+$/i.test(pkg))throw Error('Package ID harus seperti com.nama.app');
+if(!name||!/^[\w.-]+$/.test(repo))throw Error('Isi nama aplikasi dan repo tanpa spasi');
+if(!file&&!aiHtml&&!url.startsWith('https://'))throw Error('Isi alamat https atau pilih file HTML');
+if(!window.Native)throw Error('Build hanya bisa dari aplikasi APK');
+log('Menyiapkan repo...');const me=(await gh('/user')).login,R=`/repos/${me}/${repo}`;
+try{await gh(R)}catch(e){if(e.status!==404)throw e;await gh('/user/repos','POST',{name:repo,private:$('priv').checked,auto_init:true});await new Promise(r=>setTimeout(r,3000))}
+const cfg={packageId:pkg,versionCode:+$('ver').value||1,versionName:String($('ver').value||1),color:$('color').value,ua:$('ua').value};
+for(const k in opts)cfg[k]=$('o_'+k).checked;
+if(url&&!file&&!aiHtml)cfg.url=url;
+const perm={camera:'CAMERA',mic:'RECORD_AUDIO',location:'ACCESS_FINE_LOCATION'};
+const man=`<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="android.permission.INTERNET"/>
+${Object.keys(perm).filter(k=>cfg[k]).map(k=>`<uses-permission android:name="android.permission.${perm[k]}"/>`).join('\n')}
+<application android:label="${esc(name).replace(/^([@?])/,'\\$1')}" ${icon?'android:icon="@drawable/icon"':''} android:allowBackup="false">
+<activity android:name="com.azri.shell.MainActivity" android:exported="true" android:screenOrientation="${$('ori').value}" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity></application></manifest>`;
+const tpl=async p=>{const r=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('GET','file:///android_asset/'+p);x.onload=()=>ok(x.responseText);x.onerror=()=>no(Error('Template hilang: '+p));x.send()});return r};
+const files={
+'settings.gradle':await tpl('tpl/settings.gradle'),'build.gradle':await tpl('tpl/root.gradle'),'app/build.gradle':await tpl('tpl/app.gradle'),
+'.github/workflows/build.yml':await tpl('tpl/build.yml'),'app/src/main/AndroidManifest.xml':man,
+'app/src/main/java/com/azri/shell/MainActivity.java':Native.source(),'app/src/main/assets/app.json':JSON.stringify(cfg)};
+if(file||aiHtml)files['app/src/main/assets/index.html']=file?await file.text():aiHtml;
+log('Mengunggah file...');
+const info=await gh(R),ref=`heads/${info.default_branch}`,head=(await gh(`${R}/git/ref/${ref}`)).object.sha;
+const base=(await gh(`${R}/git/commits/${head}`)).tree.sha;
+const tree=Object.entries(files).map(([path,content])=>({path,mode:'100644',type:'blob',content}));
+if(icon){const bl=await gh(R+'/git/blobs','POST',{content:await b64(icon),encoding:'base64'});tree.push({path:'app/src/main/res/drawable/icon.png',mode:'100644',type:'blob',sha:bl.sha})}
+const t=await gh(R+'/git/trees','POST',{base_tree:base,tree});
+const c=await gh(R+'/git/commits','POST',{message:'Build '+name,tree:t.sha,parents:[head]});
+await gh(`${R}/git/refs/${ref}`,'PATCH',{sha:c.sha});
+for(let i=0;i<90;i++){await new Promise(r=>setTimeout(r,10000));
+const run=(await gh(`${R}/actions/runs?head_sha=${c.sha}`)).workflow_runs[0];
+log('Membangun APK... '+(run?run.status:'menunggu antrean'));
+if(run&&run.status==='completed'){if(run.conclusion!=='success'){log('Build gagal. Buka log: '+run.html_url);return}
+const rel=await gh(`${R}/releases/tags/build-${run.run_number}`);log('APK siap.');$('dl').hidden=false;$('dl').onclick=()=>location.href=rel.assets[0].browser_download_url;return}}
+log('Masih berjalan. Cek tab Actions di repo.');
+}catch(e){log('Gagal: '+e.message)}}
+const hist=[];
+async function ask(){const q=$('q').value.trim();if(!q)return;save();
+if(!$('gk').value){$('chat').textContent='Isi API key Gemini di Pengaturan dulu.';return}
+hist.push({role:'user',parts:[{text:q}]});$('q').value='';$('chat').textContent='Berpikir...';
+try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent($('model').value)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('gk').value.trim()},
+body:JSON.stringify({systemInstruction:{parts:[{text:'Kamu asisten coding ahli. Jawab dalam bahasa Indonesia tanpa emoji. Jika diminta membuat web, beri satu file HTML lengkap.'}]},contents:hist})});
+const d=await r.json();if(!r.ok)throw Error(d.error.message);
+const a=d.candidates[0].content.parts.map(p=>p.text||'').join('');hist.push({role:'model',parts:[{text:a}]});$('chat').textContent=a}
+catch(e){hist.pop();$('q').value=q;$('chat').textContent='Gagal: '+e.message}}
+function useHtml(){const last=hist.filter(h=>h.role==='model').pop(),m=last&&last.parts[0].text.match(/```html\n([\s\S]*?)```/);
+if(!m)return alert('Belum ada kode HTML');aiHtml=m[1];alert('HTML dari AI akan dipakai saat build')}
+</script></html>

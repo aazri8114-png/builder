@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+def cfg = new groovy.json.JsonSlurper().parse(file('src/main/assets/app.json'))
+android {
+  namespace 'com.azri.shell'
+  compileSdk 34
+  defaultConfig {
+    applicationId cfg.packageId
+    minSdk 24
+    targetSdk 34
+    versionCode cfg.versionCode as int
+    versionName cfg.versionName
+  }
+  sourceSets { main { assets.srcDirs += 'src/main/java' } }
+}
