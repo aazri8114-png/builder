@@ -1,52 +1,38 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#f6f7f9;color:#111827;padding:16px 16px 84px}
-h1{font-size:20px}label{display:block;margin:12px 0 4px}
-input,select,textarea,button{width:100%;font:inherit;padding:11px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:inherit}
-button{background:#111827;color:#fff;margin-top:12px}
-.c{display:flex;gap:8px;align-items:center;margin:10px 0}.c input{width:auto}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #d1d5db}
-nav button{margin:0;border:0;background:none;color:#9ca3af;font-size:12px}nav .on{color:#111827}
-svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-section{display:none}section.on{display:block}pre{white-space:pre-wrap;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:10px}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#f3f5f8;color:#0f172a;padding:0 14px 90px}
+h1{font-size:22px;margin:18px 2px}label{display:block;margin:10px 0 4px;color:#475569;font-size:13px}
+input,select,textarea,button{width:100%;font:inherit;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:inherit}
+button{background:#2563eb;border:0;color:#fff;font-weight:600;margin-top:10px}button.s{background:#e8eefc;color:#1d4ed8}
+details,.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px}summary{font-weight:600}
+.c{display:flex;gap:10px;align-items:center;color:#0f172a}.c input{width:auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #e2e8f0}
+nav button{margin:0;background:none;color:#94a3b8;font-size:11px;padding:10px 0}nav .on{color:#2563eb}
+svg{width:22px;height:22px;display:block;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+section{display:none}section.on{display:block}pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:8px 0}
+.m{padding:12px;border-radius:14px;margin:8px 0;background:#fff;white-space:pre-wrap;word-break:break-word}.u{background:#2563eb;color:#fff;margin-left:40px}
+.chips{display:flex;gap:6px;overflow-x:auto}.chips button{width:auto;white-space:nowrap}iframe{width:100%;height:320px;border:0;background:#fff;border-radius:12px}
 </style>
-<section id="build" class="on"><h1>Web2APK</h1>
-<label>Nama aplikasi</label><input id="name" value="Aplikasiku">
-<label>Package ID</label><input id="pkg" value="com.contoh.aplikasiku">
-<label>Nama repo GitHub (baru atau lama)</label><input id="repo" value="aplikasiku">
-<label>Alamat web (https)</label><input id="url" placeholder="https://">
-<label>Atau pilih file HTML</label><input id="html" type="file" accept=".html,text/html">
-<label>Ikon PNG (opsional)</label><input id="icon" type="file" accept="image/png">
-<label>Versi (angka)</label><input id="ver" type="number" value="1" min="1">
-<label>Orientasi</label><select id="ori"><option value="unspecified">Otomatis</option><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select>
-<label>Warna status bar</label><input id="color" type="color" value="#111827">
-<label>User agent (opsional)</label><input id="ua">
-<div id="opts"></div>
-<label class="c"><input id="priv" type="checkbox">Repo privat</label>
-<button onclick="build()">Push dan build APK</button><pre id="log">Hubungkan GitHub di Pengaturan sebelum build.</pre>
-<button id="dl" hidden>Unduh APK</button></section>
-<section id="ai"><h1>AI Coding</h1><pre id="chat">Tanya soal coding, error, atau minta dibuatin halaman web.</pre>
-<textarea id="q" rows="4"></textarea><button onclick="ask()">Kirim</button><button onclick="useHtml()">Pakai kode HTML terakhir untuk build</button></section>
+<section id="build" class="on"><h1>Web2APK</h1><details open><summary>Aplikasi</summary><label>Nama</label><input id="name" value="Aplikasiku"><label>Package ID</label><input id="pkg" value="com.contoh.aplikasiku"><label>Repo GitHub</label><input id="repo" value="aplikasiku"><label>Ikon PNG</label><input id="icon" type="file" accept="image/png"><label>Versi</label><input id="ver" type="number" value="1"></details><details open><summary>Sumber web</summary><label>Alamat https</label><input id="url" placeholder="https://"><label>Atau file HTML</label><input id="html" type="file" accept=".html"></details><details ><summary>Tampilan dan izin</summary><label>Orientasi</label><select id="ori"><option value="unspecified">Otomatis</option><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select><label>Warna status bar</label><input id="color" type="color" value="#111827"><div id="opts"></div></details><details ><summary>Lanjutan</summary><label>User agent</label><input id="ua"><label>CSS tambahan</label><textarea id="css"></textarea><label>JavaScript tambahan</label><textarea id="js"></textarea><label class="c"><input id="priv" type="checkbox">Repo privat</label></details><button onclick="build()">Push dan build APK</button><div class="card" style="margin-top:10px"><pre id="log">Konek GitHub dulu di Pengaturan.</pre><button id="dl" hidden>Unduh APK</button></div><details ><summary>Riwayat build</summary><div id="hist"></div></details></section><section id="ai"><h1>AI Coding</h1><div class="chips" id="chips"></div><div id="chat"></div><textarea id="q" rows="3" placeholder="Tanya atau minta dibuatkan web"></textarea><button id="send" onclick="ask()">Kirim</button>
+<button class="s" onclick="preview()">Preview HTML</button><button class="s" onclick="useHtml()">Jadikan APK</button><button class="s" onclick="copy()">Salin jawaban</button><button class="s" onclick="hist2.length=0;$('chat').innerHTML=''">Chat baru</button><iframe id="pv" sandbox="allow-scripts" hidden></iframe></section>
+<section id="push"><h1>Push file</h1><div class="card"><label>Nama repo (sudah ada)</label><input id="prepo"><label>Folder tujuan (opsional)</label><input id="pdir"><label>File</label><input id="pf" type="file" multiple><label>Pesan commit</label><input id="pmsg" value="Update"><button onclick="push()">Push ke GitHub</button><pre id="plog"></pre></div></section>
 <section id="set"><h1>Pengaturan</h1>
 <label>Token GitHub</label><input id="gh" type="password">
 <button onclick="location.href='https://github.com/settings/tokens/new?scopes=repo,workflow&description=APK%20Builder'">Login GitHub dan buat token</button>
 <button onclick="connect()">Konek GitHub</button><pre id="who">Belum terhubung</pre>
-<label>API key Gemini (untuk AI)</label><input id="gk" type="password">
-<button onclick="location.href='https://aistudio.google.com/apikey'">Ambil API key</button>
-<label>Model AI</label><input id="model" value="gemini-flash-latest">
-<button onclick="save();alert('Tersimpan')">Simpan</button>
+<button class="s" onclick="save();alert('Tersimpan')">Simpan</button>
 <button onclick="localStorage.clear();location.reload()">Keluar dan hapus data</button>
 <p>Created by azriinotdev<br>TikTok: realajriinii<br>Telegram: nobledevelopment</p></section>
 <nav></nav>
 <script>
 const $=i=>document.getElementById(i);
-const tabs=[['build','Build','<path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10"/>'],['ai','AI','<path d="M8 6l-6 6 6 6 M16 6l6 6-6 6"/>'],['set','Pengaturan','<path d="M4 6h16 M4 12h16 M4 18h16 M9 4v4 M15 10v4 M7 16v4"/>']];
+const tabs=[['build','Build','<path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10"/>'],['push','Push','<path d="M12 19V5 M5 12l7-7 7 7"/>'],['ai','AI','<path d="M8 6l-6 6 6 6 M16 6l6 6-6 6"/>'],['set','Pengaturan','<path d="M4 6h16 M4 12h16 M4 18h16 M9 4v4 M15 10v4 M7 16v4"/>']];
 tabs.forEach(([id,t,p],i)=>{const b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24">'+p+'</svg>'+t;if(!i)b.className='on';
 b.onclick=()=>{document.querySelectorAll('section,nav button').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(id).classList.add('on')};document.querySelector('nav').append(b)});
-const opts={fullscreen:'Layar penuh',zoom:'Bisa zoom',external:'Link luar buka di browser',keepOn:'Layar tetap nyala',secure:'Blokir screenshot',camera:'Izin kamera',mic:'Izin mikrofon',location:'Izin lokasi'};
+const opts={fullscreen:'Layar penuh',zoom:'Bisa zoom',external:'Link luar buka di browser',keepOn:'Layar tetap nyala',secure:'Blokir screenshot',camera:'Izin kamera',mic:'Izin mikrofon',location:'Izin lokasi',confirmExit:'Konfirmasi keluar',noCopy:'Blokir salin teks'};
 for(const k in opts)$('opts').insertAdjacentHTML('beforeend',`<label class="c"><input type="checkbox" id="o_${k}">${opts[k]}</label>`);
-['gh','gk','model'].forEach(k=>{if(localStorage[k])$(k).value=localStorage[k]});
-const save=()=>['gh','gk','model'].forEach(k=>localStorage[k]=$(k).value.trim());
+['gh'].forEach(k=>{if(localStorage[k])$(k).value=localStorage[k]});
+const save=()=>['gh'].forEach(k=>localStorage[k]=$(k).value.trim());
 async function gh(path,method='GET',body){const r=await fetch('https://api.github.com'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+$('gh').value.trim(),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
 const d=await r.json().catch(()=>({}));if(!r.ok){const e=Error(r.status+' '+(d.message||''));e.status=r.status;throw e}return d}
 async function connect(){try{const u=await gh('/user');save();$('who').textContent='Terhubung sebagai '+u.login}catch(e){$('who').textContent='Gagal: '+e.message+'. Cek token.'}}
@@ -64,7 +50,7 @@ if(!file&&!aiHtml&&!url.startsWith('https://'))throw Error('Isi alamat https ata
 if(!window.Native)throw Error('Build hanya bisa dari aplikasi APK');
 log('Menyiapkan repo...');const me=(await gh('/user')).login,R=`/repos/${me}/${repo}`;
 try{await gh(R)}catch(e){if(e.status!==404)throw e;await gh('/user/repos','POST',{name:repo,private:$('priv').checked,auto_init:true});await new Promise(r=>setTimeout(r,3000))}
-const cfg={packageId:pkg,versionCode:+$('ver').value||1,versionName:String($('ver').value||1),color:$('color').value,ua:$('ua').value};
+const cfg={packageId:pkg,versionCode:+$('ver').value||1,versionName:String($('ver').value||1),color:$('color').value,ua:$('ua').value,css:$('css').value,js:$('js').value};
 for(const k in opts)cfg[k]=$('o_'+k).checked;
 if(url&&!file&&!aiHtml)cfg.url=url;
 const perm={camera:'CAMERA',mic:'RECORD_AUDIO',location:'ACCESS_FINE_LOCATION'};
@@ -93,18 +79,31 @@ for(let i=0;i<90;i++){await new Promise(r=>setTimeout(r,10000));
 const run=(await gh(`${R}/actions/runs?head_sha=${c.sha}`)).workflow_runs[0];
 log('Membangun APK... '+(run?run.status:'menunggu antrean'));
 if(run&&run.status==='completed'){if(run.conclusion!=='success'){log('Build gagal. Buka log: '+run.html_url);return}
-const rel=await gh(`${R}/releases/tags/build-${run.run_number}`);log('APK siap.');$('dl').hidden=false;$('dl').onclick=()=>location.href=rel.assets[0].browser_download_url;return}}
+const rel=await gh(`${R}/releases/tags/build-${run.run_number}`);log('APK siap.');addHist(name,rel.assets[0].browser_download_url);$('dl').hidden=false;$('dl').onclick=()=>location.href=rel.assets[0].browser_download_url;return}}
 log('Masih berjalan. Cek tab Actions di repo.');
 }catch(e){log('Gagal: '+e.message)}}
-const hist=[];
-async function ask(){const q=$('q').value.trim();if(!q)return;save();
-if(!$('gk').value){$('chat').textContent='Isi API key Gemini di Pengaturan dulu.';return}
-hist.push({role:'user',parts:[{text:q}]});$('q').value='';$('chat').textContent='Berpikir...';
-try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent($('model').value)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('gk').value.trim()},
-body:JSON.stringify({systemInstruction:{parts:[{text:'Kamu asisten coding ahli. Jawab dalam bahasa Indonesia tanpa emoji. Jika diminta membuat web, beri satu file HTML lengkap.'}]},contents:hist})});
-const d=await r.json();if(!r.ok)throw Error(d.error.message);
-const a=d.candidates[0].content.parts.map(p=>p.text||'').join('');hist.push({role:'model',parts:[{text:a}]});$('chat').textContent=a}
-catch(e){hist.pop();$('q').value=q;$('chat').textContent='Gagal: '+e.message}}
-function useHtml(){const last=hist.filter(h=>h.role==='model').pop(),m=last&&last.parts[0].text.match(/```html\n([\s\S]*?)```/);
-if(!m)return alert('Belum ada kode HTML');aiHtml=m[1];alert('HTML dari AI akan dipakai saat build')}
+const hist2=[];let wait={},n=0;
+function onAi(i,c,t){wait[i]&&wait[i](c,t);delete wait[i]}
+const post=(url,model,messages)=>new Promise((ok,no)=>{const i=++n;wait[i]=(c,t)=>{try{const a=JSON.parse(t).choices[0].message.content;if(c===200&&a)return ok(a)}catch(e){}no(Error('kode '+c))};Native.post(i,url,JSON.stringify({model,messages}))});
+const AI=[['https://api.kilo.ai/api/gateway/chat/completions','kilo-auto/free'],['https://api.llm7.io/v1/chat/completions','gpt-oss'],['https://api.llm7.io/v1/chat/completions','codestral-latest']];
+function bubble(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('chat').append(d);d.scrollIntoView();return d}
+async function ask(){const q=$('q').value.trim();if(!q||$('send').disabled)return;$('send').disabled=true;$('q').value='';bubble(q,'u');const b=bubble('Berpikir...','');
+const msgs=[{role:'system',content:'Kamu asisten coding ahli. Jawab dalam bahasa Indonesia tanpa emoji. Jika diminta membuat web, beri satu file HTML lengkap dalam blok ```html.'},...hist2.slice(-10),{role:'user',content:q}];
+let err='Hanya bisa dipakai dari aplikasi APK';
+if(window.Native)for(const[u,m]of AI){try{const a=await post(u,m,msgs);hist2.push({role:'user',content:q},{role:'assistant',content:a});b.textContent=a;err='';break}catch(e){err='Server AI sedang penuh atau offline ('+e.message+'). Coba lagi.'}}
+if(err){b.textContent=err;$('q').value=q}$('send').disabled=false}
+const lastA=()=>(hist2[hist2.length-1]||{}).content||'';
+const code=()=>{const m=lastA().match(/```html\s*([\s\S]*?)```/);if(!m)alert('Belum ada kode HTML');return m&&m[1]};
+function useHtml(){const c=code();if(c){aiHtml=c;alert('HTML AI dipakai untuk build berikutnya')}}
+function preview(){const c=code();if(c){$('pv').hidden=false;$('pv').srcdoc=c}}
+function copy(){const t=document.createElement('textarea');t.value=lastA();document.body.append(t);t.select();document.execCommand('copy');t.remove();alert('Disalin')}
+['Buat web kasir','Buat web portofolio','Buat kalkulator','Jelaskan error ini: '].forEach(p=>{const b=document.createElement('button');b.className='s';b.textContent=p;b.onclick=()=>{$('q').value=p;$('q').focus()};$('chips').append(b)});
+async function push(){const P=t=>$('plog').textContent=t;try{const files=[...$('pf').files],repo=$('prepo').value.trim();if(!repo||!files.length)throw Error('Isi repo dan pilih file');
+const me=(await gh('/user')).login,dir=$('pdir').value.trim().replace(/^\/|\/$/g,'');
+for(const f of files){P('Mengunggah '+f.name);const path=`/repos/${me}/${repo}/contents/`+[dir,f.name].filter(Boolean).join('/').split('/').map(encodeURIComponent).join('/');
+let sha;try{sha=(await gh(path)).sha}catch(e){if(e.status!==404)throw e}
+await gh(path,'PUT',{message:$('pmsg').value||'Update',content:await b64(f),sha})}P('Selesai, '+files.length+' file.')}catch(e){P('Gagal: '+e.message)}}
+function addHist(name,url){const a=JSON.parse(localStorage.builds||'[]');a.unshift({name,url});localStorage.builds=JSON.stringify(a.slice(0,10));showHist()}
+function showHist(){$('hist').textContent='';JSON.parse(localStorage.builds||'[]').forEach(x=>{const b=document.createElement('button');b.className='s';b.textContent=x.name;b.onclick=()=>location.href=x.url;$('hist').append(b)})}
+showHist();
 </script></html>

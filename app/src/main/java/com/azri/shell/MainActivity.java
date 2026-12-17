@@ -22,7 +22,28 @@ public class MainActivity extends Activity {
   boolean on(String k) { return cfg.optBoolean(k); }
   void open(Uri u) { try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {} }
 
-  public class Bridge { @JavascriptInterface public String source() { return asset("com/azri/shell/MainActivity.java"); } }
+  public class Bridge {
+    @JavascriptInterface public void post(final int id, final String url, final String body) {
+      if (!url.startsWith("https://api.kilo.ai/") && !url.startsWith("https://api.llm7.io/")) return;
+      new Thread(() -> {
+        int code = 0; String out = "";
+        try {
+          java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+          c.setConnectTimeout(15000); c.setReadTimeout(90000); c.setDoOutput(true);
+          c.setRequestProperty("Content-Type", "application/json");
+          try (OutputStream o = c.getOutputStream()) { o.write(body.getBytes("UTF-8")); }
+          code = c.getResponseCode();
+          try (InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream()) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] a = new byte[4096]; int r;
+            while ((r = in.read(a)) > 0) b.write(a, 0, r);
+            out = b.toString("UTF-8");
+          }
+        } catch (Exception e) { out = String.valueOf(e.getMessage()); }
+        final String js = "onAi(" + id + "," + code + "," + JSONObject.quote(out) + ")";
+        web.post(() -> web.evaluateJavascript(js, null));
+      }).start();
+    }
+    @JavascriptInterface public String source() { return asset("com/azri/shell/MainActivity.java"); } }
 
   @Override public void onCreate(Bundle s) {
     super.onCreate(s);
@@ -47,6 +68,14 @@ public class MainActivity extends Activity {
         if ("file".equals(sc) || same || (isWeb && !on("external"))) return false;
         open(u); return true;
       }
+      @Override public void onPageFinished(WebView v, String u) {
+        String css = cfg.optString("css") + (on("noCopy") ? "*{-webkit-user-select:none!important}" : "");
+        if (!css.isEmpty()) v.evaluateJavascript("var s=document.createElement('style');s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s)", null);
+        if (!cfg.optString("js").isEmpty()) v.evaluateJavascript(cfg.optString("js"), null);
+      }
+      @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+        if (r.isForMainFrame()) v.loadDataWithBaseURL(null, "<body style='font-family:sans-serif;text-align:center;padding:40% 20px'><h3>Tidak ada koneksi</h3><a href='" + android.text.TextUtils.htmlEncode(r.getUrl().toString()) + "'>Coba lagi</a>", "text/html", "UTF-8", null);
+      }
     });
     web.setWebChromeClient(new WebChromeClient() {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
@@ -69,5 +98,7 @@ public class MainActivity extends Activity {
   @Override protected void onActivityResult(int q, int r, Intent d) {
     if (q == 1 && picker != null) { picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r, d)); picker = null; }
   }
-  @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+  @Override public void onBackPressed() { if (web.canGoBack()) web.goBack();
+    else if (on("confirmExit")) new AlertDialog.Builder(this).setMessage("Keluar aplikasi?").setPositiveButton("Ya", (d, w) -> finish()).setNegativeButton("Batal", null).show();
+    else super.onBackPressed(); }
 }
